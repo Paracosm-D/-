@@ -3,11 +3,18 @@ from __future__ import annotations
 from pathlib import Path
 
 from .db import connect
+from .errors import UserFacingError
 
 
 def report_calibration(db_path: str | Path, batch_id: str, out_path: str | Path, dry_run: bool = False) -> dict:
     out = Path(out_path).expanduser().resolve()
     rows = _calibration_rows(db_path, batch_id)
+    if not rows:
+        raise UserFacingError(
+            "批次不存在或没有素材",
+            f"数据库里没有可校准的 batch_id={batch_id}",
+            "先运行 demo 或 `run --input <dir>`，再导入真实投放 CSV。",
+        )
     buckets = {"hit": 0, "misjudge": 0, "missed_winner": 0, "correct_filter": 0, "no_data": 0}
     for row in rows:
         buckets[row["bucket"]] += 1

@@ -96,6 +96,11 @@ class PipelineTest(unittest.TestCase):
         with self.assertRaises(Exception):
             import_performance(self.db, bad)
 
+    def test_report_unknown_batch_is_user_facing_error(self) -> None:
+        with self.assertRaises(Exception) as ctx:
+            report_prelaunch(self.db, "missing_batch", self.root / "missing")
+        self.assertIn("批次不存在", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

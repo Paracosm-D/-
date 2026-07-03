@@ -18,6 +18,13 @@ Demo 会使用内置样例完成：
 6. 导入真实投放 CSV
 7. 输出校准报告
 
+成功后看输出里的路径，最有用的是：
+
+- `reports/prelaunch/ranking.csv`：给投放同学看的排序表。
+- `reports/prelaunch/asset_cards.html`：可视化素材卡。
+- `reports/review/review_sheet.csv`：人工确认标签用的表。
+- `reports/calibration.md`：预估分和真实投放结果的误差复盘。
+
 ## Run Your Batch
 
 ```bash
@@ -41,6 +48,12 @@ python -m creative_feedback_loop report-calibration --batch-id batch_001 --out .
 ```
 
 所有会写入数据库或报告的命令都支持 `--dry-run`。默认数据库在 `~/.creative_loop/creative_loop.sqlite`，可用 `--db ./creative_loop.sqlite` 改到项目目录。
+
+## Common Fixes
+
+- `ERROR: 输入目录不存在`：检查 `--input` 是目录，不是单个文件。
+- `ERROR: 批次不存在`：先运行 `run --input <dir>`，或复制 demo 输出里的 `batch_id`。
+- `ambiguous asset_id`：多个 batch 里有同名素材，导入投放数据时加 `--batch-id <id>`。
 
 ## Tests
 

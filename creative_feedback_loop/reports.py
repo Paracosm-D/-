@@ -4,12 +4,15 @@ import csv
 from pathlib import Path
 
 from .db import connect
+from .errors import UserFacingError
 from .util import loads
 
 
 def report_prelaunch(db_path: str | Path, batch_id: str, out_dir: str | Path, dry_run: bool = False) -> dict:
     out = Path(out_dir).expanduser().resolve()
     rows = _ranking_rows(db_path, batch_id)
+    if not rows:
+        _ensure_batch_has_scores(db_path, batch_id)
     if dry_run:
         return {"batch_id": batch_id, "assets": len(rows), "out": str(out), "dry_run": True}
 
@@ -71,6 +74,32 @@ def _ranking_rows(db_path: str | Path, batch_id: str) -> list[dict]:
         data["breakdown"] = loads(data.get("score_breakdown_json"), {})
         result.append(data)
     return result
+
+
+def _ensure_batch_has_scores(db_path: str | Path, batch_id: str) -> None:
+    with connect(db_path) as conn:
+        batch = conn.execute("SELECT id FROM batches WHERE id = ?", (batch_id,)).fetchone()
+        if not batch:
+            raise UserFacingError(
+                "批次不存在",
+                f"数据库里没有 batch_id={batch_id}",
+                "先运行 `python -m creative_feedback_loop run --input <dir>`，或用 demo 输出里的 batch_id。",
+            )
+        scored = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM assets a
+            JOIN asset_scores s ON s.asset_id = a.id
+            WHERE a.batch_id = ?
+            """,
+            (batch_id,),
+        ).fetchone()["count"]
+    if scored == 0:
+        raise UserFacingError(
+            "批次还没有评分结果",
+            f"batch_id={batch_id} 已存在，但没有可报告的 asset_scores",
+            "先运行 `extract` 和 `score`，或直接运行 `python -m creative_feedback_loop run --input <dir>`。",
+        )
 
 
 def _recommendation(score: float, risk: float) -> str:
