@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from creative_feedback_loop.cli import main
 from creative_feedback_loop.analysis import report_calibration
 from creative_feedback_loop.db import connect, init_db
 from creative_feedback_loop.extractor import extract_batch
@@ -131,6 +132,29 @@ class PipelineTest(unittest.TestCase):
         with Path(prelaunch["ranking_csv"]).open("r", encoding="utf-8", newline="") as f:
             ranking_rows = list(csv.DictReader(f))
         self.assertEqual(ranking_rows[0]["asset_id"], "'=HYPERLINK(\"https://attacker.example\",\"click\")")
+
+    def test_demo_refuses_to_overwrite_unmanaged_workdir(self) -> None:
+        workdir = self.root / "existing_demo"
+        sample = workdir / "sample_batch"
+        sample.mkdir(parents=True)
+        sentinel = sample / "keep.txt"
+        sentinel.write_text("do not delete", encoding="utf-8")
+
+        exit_code = main(["demo", "--workdir", str(workdir)])
+
+        self.assertEqual(exit_code, 2)
+        self.assertEqual(sentinel.read_text(encoding="utf-8"), "do not delete")
+
+    def test_demo_can_rerun_managed_workdir(self) -> None:
+        workdir = self.root / "managed_demo"
+        self.assertEqual(main(["demo", "--workdir", str(workdir)]), 0)
+        stale = workdir / "sample_batch" / "stale.txt"
+        stale.write_text("replace me", encoding="utf-8")
+
+        self.assertEqual(main(["demo", "--workdir", str(workdir)]), 0)
+
+        self.assertFalse(stale.exists())
+        self.assertTrue((workdir / ".creative_loop_demo").exists())
 
 
 if __name__ == "__main__":

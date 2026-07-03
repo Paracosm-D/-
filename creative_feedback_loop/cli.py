@@ -180,13 +180,13 @@ def cmd_demo(args) -> dict:
     sample = workdir / "sample_batch"
     db = workdir / "creative_loop.sqlite"
     reports = workdir / "reports"
+    marker = workdir / ".creative_loop_demo"
     if args.dry_run:
         return {"workdir": str(workdir), "dry_run": True}
     workdir.mkdir(parents=True, exist_ok=True)
-    if sample.exists():
-        shutil.rmtree(sample)
-    if db.exists():
-        db.unlink()
+    _prepare_demo_path(sample, marker, "sample_batch")
+    _prepare_demo_path(db, marker, "creative_loop.sqlite")
+    marker.write_text("managed by creative_feedback_loop demo\n", encoding="utf-8")
     shutil.copytree(FIXTURES_DIR / "sample_batch", sample)
     init_db(db)
     batch_id = "demo_batch"
@@ -208,6 +208,21 @@ def cmd_demo(args) -> dict:
         "performance": perf,
         "calibration": calibration,
     }
+
+
+def _prepare_demo_path(path: Path, marker: Path, label: str) -> None:
+    if not path.exists():
+        return
+    if not marker.exists():
+        raise UserFacingError(
+            "Demo 输出目录已有同名文件",
+            f"{path} 已存在，但 {marker.name} 标记不存在，工具不会自动覆盖或删除。",
+            f"换一个 --workdir，或手动移走 {label} 后再运行 demo。",
+        )
+    if path.is_dir():
+        shutil.rmtree(path)
+    else:
+        path.unlink()
 
 
 def print_summary(result: dict) -> None:

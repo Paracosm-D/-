@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+from types import TracebackType
 
 from .paths import ensure_parent
 
@@ -114,12 +115,32 @@ CREATE TABLE IF NOT EXISTS asset_performance (
 """
 
 
-def connect(db_path: str | Path) -> sqlite3.Connection:
+class ManagedConnection:
+    def __init__(self, conn: sqlite3.Connection) -> None:
+        self._conn = conn
+
+    def __enter__(self) -> sqlite3.Connection:
+        self._conn.__enter__()
+        return self._conn
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        try:
+            self._conn.__exit__(exc_type, exc, traceback)
+        finally:
+            self._conn.close()
+
+
+def connect(db_path: str | Path) -> ManagedConnection:
     path = ensure_parent(db_path)
     conn = sqlite3.connect(path)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    return ManagedConnection(conn)
 
 
 def init_db(db_path: str | Path) -> None:
