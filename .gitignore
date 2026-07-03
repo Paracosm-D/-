@@ -10,3 +10,4 @@ reports/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+.gstack/

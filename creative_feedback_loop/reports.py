@@ -123,16 +123,23 @@ def _cards_html(batch_id: str, rows: list[dict]) -> str:
     cards = []
     for row in rows:
         tags = row.get("tags") or {}
+        recommendation = str(row["recommendation"])
+        tier_class = recommendation.replace("-", "_")
         cards.append(f"""
         <article class="card">
-          <div class="rank">#{row['rank']}</div>
+          <header class="card__head">
+            <span class="rank">#{row['rank']}</span>
+            <span class="tier tier--{tier_class}">{_esc(recommendation)}</span>
+          </header>
           <h2>{_esc(row['asset_id'])}</h2>
-          <div class="score">{row['final_prelaunch_score']:.1f}</div>
-          <p>{_esc(row['recommendation'])}</p>
-          <dl>
-            <dt>Opening</dt><dd>{_esc(_join(tags.get('opening_hook')))}</dd>
-            <dt>Gameplay</dt><dd>{_esc(_join(tags.get('gameplay_focus')))}</dd>
-            <dt>Risk</dt><dd>{_esc(_join(tags.get('risk_notes')) or 'none')}</dd>
+          <div class="score-row">
+            <span class="score">{row['final_prelaunch_score']:.1f}</span>
+            <span class="score-label">prelaunch</span>
+          </div>
+          <dl class="signals">
+            <div><dt>Opening</dt><dd>{_esc(_join(tags.get('opening_hook')))}</dd></div>
+            <div><dt>Gameplay</dt><dd>{_esc(_join(tags.get('gameplay_focus')))}</dd></div>
+            <div><dt>Risk</dt><dd>{_esc(_join(tags.get('risk_notes')) or 'none')}</dd></div>
           </dl>
         </article>
         """)
@@ -143,16 +150,141 @@ def _cards_html(batch_id: str, rows: list[dict]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CREATIVE LOOP - {batch_id}</title>
   <style>
-    body {{ margin:0; background:#050505; color:#171014; font-family: Inter, Arial, sans-serif; }}
-    .stage {{ max-width:1120px; margin:0 auto; padding:42px 20px 64px; }}
-    h1 {{ color:#ff7bc8; font-family: monospace; font-size:clamp(34px,7vw,82px); letter-spacing:0; margin:0 0 28px; }}
-    .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }}
-    .card {{ background:#fff8fd; border:3px solid #111; border-radius:8px; box-shadow:8px 8px 0 #ff9ed6; padding:18px; }}
-    .rank {{ color:#17bebb; font-weight:800; }}
-    h2 {{ font-size:18px; overflow-wrap:anywhere; }}
-    .score {{ font-size:42px; font-weight:900; color:#f72585; }}
-    dt {{ font-weight:800; margin-top:10px; }}
-    dd {{ margin:2px 0 0; color:#514650; }}
+    :root {{
+      --stage:#050505;
+      --surface:#fffdf9;
+      --surface-alt:#fff1f8;
+      --ink:#171217;
+      --muted:#6f6270;
+      --pink:#ff9ed8;
+      --hot:#ff5f93;
+      --mint:#8eeccb;
+      --custard:#ffe38a;
+      --lavender:#b8a7ff;
+      --border:#111;
+    }}
+    * {{ box-sizing:border-box; }}
+    body {{
+      margin:0;
+      background:var(--stage);
+      color:var(--ink);
+      font-family:"Source Sans 3","Noto Sans SC",sans-serif;
+    }}
+    .stage {{
+      width:min(1180px,100%);
+      margin:0 auto;
+      padding:40px 18px 64px;
+      overflow:hidden;
+    }}
+    h1 {{
+      color:var(--pink);
+      font-family:"Pixelify Sans","DotGothic16",monospace;
+      font-size:clamp(42px,8vw,96px);
+      line-height:.9;
+      letter-spacing:0;
+      margin:0 0 24px;
+      text-shadow:0 5px 0 rgba(255,95,147,.45);
+    }}
+    .grid {{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+      gap:18px;
+      align-items:stretch;
+    }}
+    .card {{
+      min-width:0;
+      background:var(--surface);
+      border:3px solid var(--border);
+      border-radius:10px;
+      box-shadow:8px 8px 0 var(--pink);
+      padding:16px;
+    }}
+    .card__head {{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }}
+    .rank {{
+      color:#129c9a;
+      font-family:"JetBrains Mono",monospace;
+      font-weight:800;
+      font-size:14px;
+    }}
+    .tier {{
+      min-height:28px;
+      display:inline-flex;
+      align-items:center;
+      border:2px solid var(--border);
+      border-radius:999px;
+      padding:2px 10px;
+      font-size:12px;
+      font-weight:800;
+      text-transform:uppercase;
+    }}
+    .tier--priority {{ background:var(--mint); }}
+    .tier--test {{ background:var(--custard); }}
+    .tier--revise {{ background:var(--lavender); }}
+    .tier--revise_risk {{ background:var(--hot); color:#fff; }}
+    h2 {{
+      margin:0 0 14px;
+      font-size:18px;
+      line-height:1.2;
+      font-weight:800;
+      overflow-wrap:anywhere;
+    }}
+    .score-row {{
+      display:flex;
+      align-items:flex-end;
+      gap:10px;
+      margin-bottom:16px;
+    }}
+    .score {{
+      font-family:"JetBrains Mono",monospace;
+      font-size:44px;
+      line-height:.9;
+      font-weight:900;
+      color:#f72585;
+      font-variant-numeric:tabular-nums;
+    }}
+    .score-label {{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:700;
+      padding-bottom:3px;
+      text-transform:uppercase;
+    }}
+    .signals {{
+      display:grid;
+      gap:10px;
+      margin:0;
+    }}
+    .signals div {{
+      background:var(--surface-alt);
+      border:2px solid rgba(17,17,17,.12);
+      border-radius:8px;
+      padding:8px 10px;
+    }}
+    dt {{
+      font-size:12px;
+      line-height:1.2;
+      font-weight:800;
+      color:var(--ink);
+      margin:0 0 3px;
+    }}
+    dd {{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.25;
+      overflow-wrap:anywhere;
+    }}
+    @media (max-width: 520px) {{
+      .stage {{ padding:28px 14px 48px; }}
+      h1 {{ font-size:clamp(42px,17vw,70px); }}
+      .card {{ box-shadow:6px 6px 0 var(--pink); }}
+    }}
   </style>
 </head>
 <body><main class="stage"><h1>CREATIVE LOOP</h1><section class="grid">{''.join(cards)}</section></main></body>
