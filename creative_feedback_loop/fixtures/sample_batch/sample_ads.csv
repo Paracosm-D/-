@@ -1,0 +1,4 @@
+asset_id,platform,country,audience,campaign_id,adset_id,date_start,date_end,spend,impressions,clicks,installs,delivery_status
+demo_conflict_rescue,Meta,US,broad,camp_1,adset_1,2026-07-01,2026-07-02,120,10000,430,76,active
+demo_static_intro,Meta,US,broad,camp_1,adset_1,2026-07-01,2026-07-02,80,9000,95,9,paused
+demo_relief_easy_win,TikTok,US,broad,camp_2,adset_3,2026-07-01,2026-07-02,100,8500,300,45,active

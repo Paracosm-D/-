@@ -1,0 +1,55 @@
+# Creative Feedback Loop
+
+本项目是一个本地可执行的 AIGC 投放素材反馈闭环工具。它把批量生成素材、改写策略记录、预投放评分、投放结果导入、误差分析和评分体系迭代连接起来。
+
+## Quick Start
+
+```bash
+python -m creative_feedback_loop demo
+```
+
+Demo 会使用内置样例完成：
+
+1. 扫描素材
+2. 提取改写策略标签
+3. 导出人审表
+4. 预投放评分
+5. 生成排序和素材卡
+6. 导入真实投放 CSV
+7. 输出校准报告
+
+## Run Your Batch
+
+```bash
+python -m creative_feedback_loop run --input /path/to/generated-assets --out ./reports
+```
+
+输入目录可以包含 `batch_manifest.json`，推荐格式见 `creative_feedback_loop/fixtures/sample_batch/batch_manifest.json`。没有 manifest 时，工具会递归扫描视频和文本文件。
+
+## Main Commands
+
+```bash
+python -m creative_feedback_loop init
+python -m creative_feedback_loop scan --input ./sample --batch-id batch_001
+python -m creative_feedback_loop extract --batch-id batch_001
+python -m creative_feedback_loop review --batch-id batch_001 --out ./reports/review
+python -m creative_feedback_loop review-import --csv ./reports/review/review_sheet.csv
+python -m creative_feedback_loop score --batch-id batch_001
+python -m creative_feedback_loop report-prelaunch --batch-id batch_001 --out ./reports/prelaunch
+python -m creative_feedback_loop import-performance --batch-id batch_001 --csv ./ads.csv
+python -m creative_feedback_loop report-calibration --batch-id batch_001 --out ./reports/calibration.md
+```
+
+所有会写入数据库或报告的命令都支持 `--dry-run`。默认数据库在 `~/.creative_loop/creative_loop.sqlite`，可用 `--db ./creative_loop.sqlite` 改到项目目录。
+
+## Tests
+
+```bash
+python -m unittest
+```
+
+## Current Limits
+
+- 目前抽取是规则兜底，不调用外部 LLM。
+- Demo 视频是占位文件，工具只记录素材路径，不做视频内容识别。
+- 校准报告使用轻量启发式 performance index，后续可替换为学习型模型。

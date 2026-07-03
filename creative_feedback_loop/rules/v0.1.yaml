@@ -1,0 +1,22 @@
+version: v0.1
+weights:
+  hook_score: 0.25
+  clarity_score: 0.20
+  predicted_ctr_score: 0.25
+  predicted_cvr_score: 0.20
+  risk_score: -0.10
+tag_weights:
+  opening_hook:
+    conflict: 8
+    curiosity_gap: 7
+    static_intro: -4
+  gameplay_focus:
+    clear_feedback: 8
+    unclear_feedback: -5
+  cta_style:
+    natural_late: 4
+    too_early: -3
+risk_penalties:
+  misleading_claim: -8
+  low_clarity: -5
+  cta_too_early: -4
