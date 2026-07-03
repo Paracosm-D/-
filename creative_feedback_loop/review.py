@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .db import connect
 from .errors import UserFacingError
-from .util import dumps, loads, now_iso
+from .util import csv_safe_row, dumps, loads, now_iso
 
 
 REVIEW_COLUMNS = [
@@ -49,7 +49,7 @@ def export_review_sheet(db_path: str | Path, batch_id: str, out_dir: str | Path,
         writer.writeheader()
         for row in rows:
             tags = loads(row["draft_tags_json"], {})
-            writer.writerow({
+            writer.writerow(csv_safe_row({
                 "asset_id": row["external_asset_id"],
                 "opening_hook": _join(tags.get("opening_hook")),
                 "gameplay_focus": _join(tags.get("gameplay_focus")),
@@ -58,7 +58,7 @@ def export_review_sheet(db_path: str | Path, batch_id: str, out_dir: str | Path,
                 "risk_notes": _join(tags.get("risk_notes")),
                 "reviewer": "",
                 "notes": "",
-            })
+            }))
     md_path.write_text(_review_markdown(batch_id, rows), encoding="utf-8")
     return {"batch_id": batch_id, "rows": len(rows), "csv": str(csv_path), "markdown": str(md_path), "dry_run": False}
 
@@ -75,7 +75,7 @@ def import_review_sheet(db_path: str | Path, csv_path: str | Path, dry_run: bool
         imported = 0
         skipped = []
         for row in rows:
-            asset_id = row.get("asset_id", "").strip()
+            asset_id = _lookup_asset_id(row.get("asset_id", "").strip(), known)
             if not asset_id or asset_id not in known:
                 skipped.append(asset_id or "<empty>")
                 continue
@@ -131,6 +131,14 @@ def _join(value) -> str:
     if isinstance(value, list):
         return ", ".join(str(v) for v in value)
     return str(value)
+
+
+def _lookup_asset_id(value: str, known: dict[str, str]) -> str:
+    if value in known:
+        return value
+    if value.startswith("'") and value[1:] in known:
+        return value[1:]
+    return value
 
 
 def _cell(value: str) -> str:

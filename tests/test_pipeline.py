@@ -101,6 +101,37 @@ class PipelineTest(unittest.TestCase):
             report_prelaunch(self.db, "missing_batch", self.root / "missing")
         self.assertIn("批次不存在", str(ctx.exception))
 
+    def test_csv_exports_escape_formula_like_asset_ids(self) -> None:
+        manifest = self.sample / "batch_manifest.json"
+        manifest.write_text(
+            """{
+  "assets": [
+    {
+      "asset_id": "=HYPERLINK(\\"https://attacker.example\\",\\"click\\")",
+      "generated_video_path": "videos/conflict_rescue.mp4",
+      "prompt_path": "prompts/conflict_rescue_prompt.md",
+      "storyboard_path": "storyboards/conflict_rescue_storyboard.md"
+    }
+  ]
+}
+""",
+            encoding="utf-8",
+        )
+        scan_batch(self.db, self.sample, "batch_csv")
+        extract_batch(self.db, "batch_csv")
+
+        review = export_review_sheet(self.db, "batch_csv", self.root / "csv_review")
+        with Path(review["csv"]).open("r", encoding="utf-8", newline="") as f:
+            review_rows = list(csv.DictReader(f))
+        self.assertEqual(review_rows[0]["asset_id"], "'=HYPERLINK(\"https://attacker.example\",\"click\")")
+        self.assertEqual(import_review_sheet(self.db, review["csv"])["imported"], 1)
+
+        score_batch(self.db, "batch_csv", None)
+        prelaunch = report_prelaunch(self.db, "batch_csv", self.root / "csv_prelaunch")
+        with Path(prelaunch["ranking_csv"]).open("r", encoding="utf-8", newline="") as f:
+            ranking_rows = list(csv.DictReader(f))
+        self.assertEqual(ranking_rows[0]["asset_id"], "'=HYPERLINK(\"https://attacker.example\",\"click\")")
+
 
 if __name__ == "__main__":
     unittest.main()

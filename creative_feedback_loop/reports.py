@@ -5,7 +5,7 @@ from pathlib import Path
 
 from .db import connect
 from .errors import UserFacingError
-from .util import loads
+from .util import csv_safe_row, loads
 
 
 def report_prelaunch(db_path: str | Path, batch_id: str, out_dir: str | Path, dry_run: bool = False) -> dict:
@@ -30,7 +30,7 @@ def report_prelaunch(db_path: str | Path, batch_id: str, out_dir: str | Path, dr
     with ranking_csv.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
-        writer.writerows([{key: row[key] for key in columns} for row in rows])
+        writer.writerows([csv_safe_row({key: row[key] for key in columns}) for row in rows])
     ranking_md.write_text(_ranking_markdown(batch_id, rows), encoding="utf-8")
     cards_md.write_text(_cards_markdown(batch_id, rows), encoding="utf-8")
     cards_html.write_text(_cards_html(batch_id, rows), encoding="utf-8")
