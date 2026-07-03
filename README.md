@@ -25,6 +25,14 @@ Demo 会使用内置样例完成：
 - `reports/review/review_sheet.csv`：人工确认标签用的表。
 - `reports/calibration.md`：预估分和真实投放结果的误差复盘。
 
+## Documentation
+
+- [Getting started tutorial](docs/tutorial-getting-started.md)：从 demo 到完整校准报告的第一条可运行闭环。
+- [How to run a full creative feedback loop](docs/how-to-run-feedback-loop.md)：处理真实生成批次、人工确认、导入投放数据、生成校准报告。
+- [CLI reference](docs/reference-cli.md)：所有命令、参数、输出和失败处理。
+- [Data model reference](docs/reference-data-model.md)：SQLite 表、字段、约束和输入 CSV/manifest 格式。
+- [Architecture explanation](docs/explanation-architecture.md)：为什么 MVP 用本地 CLI、SQLite、规则抽取和文件报告。
+
 ## Run Your Batch
 
 ```bash
