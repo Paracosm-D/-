@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "asset_id": "demo_conflict_rescue",
+      "source_competitor": "competitor_a",
+      "source_video": "competitor_a_001",
+      "generated_video_path": "videos/demo_conflict_rescue.mp4",
+      "prompt_path": "prompts/demo_conflict_rescue.md",
+      "storyboard_path": "storyboards/demo_conflict_rescue.md"
+    },
+    {
+      "asset_id": "demo_static_intro",
+      "source_competitor": "competitor_b",
+      "source_video": "competitor_b_002",
+      "generated_video_path": "videos/demo_static_intro.mp4",
+      "prompt_path": "prompts/demo_static_intro.md",
+      "storyboard_path": "storyboards/demo_static_intro.md"
+    },
+    {
+      "asset_id": "demo_relief_easy_win",
+      "source_competitor": "competitor_c",
+      "source_video": "competitor_c_003",
+      "generated_video_path": "videos/demo_relief_easy_win.mp4",
+      "prompt_path": "prompts/demo_relief_easy_win.md",
+      "storyboard_path": "storyboards/demo_relief_easy_win.md"
+    }
+  ]
+}
